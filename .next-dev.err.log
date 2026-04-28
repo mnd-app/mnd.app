@@ -1149,3 +1149,49 @@ Import map: aliased to relative './app/components/pricing-section' inside of [pr
 https://nextjs.org/docs/messages/module-not-found
 
 
+⚠ Fast Refresh had to perform a full reload when ./app/studyroom/page.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+⨯ ./app/studyroom/page.tsx:1116:14
+Parsing ecmascript source code failed
+[0m [90m 1114 |[39m                 [33m>[39m
+ [90m 1115 |[39m                   [33m<[39m
+[31m[1m>[22m[39m[90m 1116 |[39m                 [33m<[39m[33m/[39m[33mbutton[39m[33m>[39m
+ [90m      |[39m              [31m[1m^[22m[39m
+ [90m 1117 |[39m               [33m<[39m[33m/[39m[33mdiv[39m[33m>[39m
+ [90m 1118 |[39m
+ [90m 1119 |[39m                 [33m<[39m[33mbutton[39m[0m
+
+Expression expected
+
+Import traces:
+  Client Component Browser:
+    ./app/studyroom/page.tsx [Client Component Browser]
+    ./app/studyroom/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/studyroom/page.tsx [Client Component SSR]
+    ./app/studyroom/page.tsx [Server Component]
+
+
+
+./app/studyroom/page.tsx:1116:15
+Parsing ecmascript source code failed
+[0m [90m 1114 |[39m                 [33m>[39m
+ [90m 1115 |[39m                   [33m<[39m
+[31m[1m>[22m[39m[90m 1116 |[39m                 [33m<[39m[33m/[39m[33mbutton[39m[33m>[39m
+ [90m      |[39m               [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 1117 |[39m               [33m<[39m[33m/[39m[33mdiv[39m[33m>[39m
+ [90m 1118 |[39m
+ [90m 1119 |[39m                 [33m<[39m[33mbutton[39m[0m
+
+Unterminated regexp literal
+
+Import traces:
+  Client Component Browser:
+    ./app/studyroom/page.tsx [Client Component Browser]
+    ./app/studyroom/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/studyroom/page.tsx [Client Component SSR]
+    ./app/studyroom/page.tsx [Server Component]
+
+

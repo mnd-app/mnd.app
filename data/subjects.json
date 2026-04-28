@@ -1,6 +1,77 @@
 {
   "subjects": [
     {
+      "id": "02312f90-436d-42f1-8e14-7303d27c0a49",
+      "userId": "4fcfa703-2848-441f-9cdd-c16b09f04537",
+      "topicName": "INDG 1000 Winter 2026 Quiz Two Study Guide final",
+      "sourceType": "document",
+      "fileName": "INDG 1000 Winter 2026 Quiz Two Study Guide final.docx",
+      "createdAt": "2026-03-10T21:57:32.452Z"
+    },
+    {
+      "id": "88ed6ec4-9d42-45db-b12d-d78c99aaae54",
+      "userId": "4fcfa703-2848-441f-9cdd-c16b09f04537",
+      "topicName": "Horticulture: Science and Art of Plant Cultivation",
+      "sourceType": "paste_notes",
+      "notesText": "what is horticulture",
+      "explanation": "# What is Horticulture?\n\nHorticulture is the science and art of cultivating plants, primarily for human food, medicinal purposes, materials, and aesthetic comfort. It encompasses a wide range of plant types, including fruits, vegetables, flowers, ornamental plants, and landscape design. The term \"horticulture\" originates from the Latin words *hortus* (garden) and *cultura* (cultivation), literally meaning \"garden cultivation.\"\n\n## Key Characteristics\n*   **Intensive Cultivation**: Horticulturists typically manage smaller plots of land with intensive care, focusing on individual plant health and maximizing yield per unit area. This often involves hands-on methods and specialized treatments.\n*   **High-Value Crops**: Many horticultural crops are perishable and command higher market prices compared to staple agricultural crops. Examples include fresh berries, exotic flowers, and specialty vegetables.\n*   **Diversity**: It involves a broad spectrum of plants, from annual vegetables and flowers to perennial trees, shrubs, and vines.\n*   **Application of Science and Art**: Horticulture combines scientific principles (such as botany, soil science, plant pathology, and genetics) with artistic design (as seen in landscape architecture and floral arrangement).\n\n## Distinction from Agriculture\nWhile often confused, horticulture differs from traditional agriculture in several key ways:\n*   **Scale**: Horticulture generally operates on a smaller, more intensive scale, often focusing on individual plants or small plots. Agriculture typically involves large-scale production of staple crops (e.g., wheat, corn, soybeans) and livestock over vast areas.\n*   **Crop Type**: Horticulture focuses on fruits, vegetables, nuts, flowers, ornamental plants, and medicinal herbs. Agriculture primarily focuses on field crops, livestock, and forestry products.\n*   **Cultivation Methods**: Horticultural practices often involve more hands-on, specialized care per plant, precise environmental control, and a greater emphasis on quality and aesthetics. Agriculture often utilizes extensive, mechanized methods for mass production.\n\n## Branches of Horticulture\nHorticulture is a diverse field with several specialized sub-disciplines:\n*   **Pomology**: The science and practice of growing fruit crops (e.g., apples, berries, citrus, stone fruits).\n*   **Olericulture**: The science and practice of growing vegetable crops (e.g., leafy greens, root vegetables, legumes, fruiting vegetables).\n*   **Floriculture**: The science and practice of growing and marketing flowers and ornamental plants, including cut flowers, potted plants, and bedding plants.\n*   **Landscape Horticulture**: The design, installation, and maintenance of landscapes, including trees, shrubs, turfgrass, and other plants in residential, commercial, and public spaces. This includes landscape architecture and nursery management.\n*   **Viticulture**: The science and practice of growing grapes, primarily for wine production or fresh consumption. It is often considered a specialized branch of pomology.\n*   **Arboriculture**: The cultivation, management, and study of individual trees, shrubs, vines, and other perennial woody plants, often in urban or managed environments.\n\n## Importance of Horticulture\nHorticulture plays a crucial role in society by:\n*   **Food Security and Nutrition**: Providing fresh, nutrient-rich fruits, vegetables, and nuts essential for a healthy diet and preventing food shortages.\n*   **Economic Development**: Creating jobs in cultivation, processing, marketing, and landscaping, supporting local economies, and generating export revenue.\n*   **Environmental Benefits**: Enhancing biodiversity, improving air and water quality, preventing soil erosion, mitigating urban heat island effects, and supporting pollinator populations.\n*   **Aesthetics and Well-being**: Beautifying environments, contributing to mental health and stress reduction, and providing recreational opportunities through gardens and parks.",
+      "questions": [
+        "Define horticulture in your own words, highlighting its dual nature as both a science and an art.",
+        "What are the primary differences in scale and crop type between horticulture and traditional agriculture?",
+        "Name and briefly describe at least three distinct branches of horticulture.",
+        "Explain the concept of \"intensive cultivation\" as it applies to horticultural practices.",
+        "Why are horticultural crops often considered \"high-value crops\" compared to staple agricultural crops?",
+        "How does floriculture differ from olericulture in terms of the plants they focus on?",
+        "Describe the role of landscape horticulture in enhancing urban environments.",
+        "List three significant contributions of horticulture to human society beyond just providing food.",
+        "Which specific branch of horticulture would be primarily concerned with the cultivation of grapes for wine production?",
+        "What does the Latin etymology of the word \"horticulture\" reveal about its historical focus?"
+      ],
+      "flashcards": [
+        {
+          "front": "What is Horticulture?",
+          "back": "Science and art of cultivating plants for human use."
+        },
+        {
+          "front": "Horticulture vs. Agriculture",
+          "back": "Horticulture is intensive, small scale; agriculture is extensive, large scale."
+        },
+        {
+          "front": "What is Pomology?",
+          "back": "Branch of horticulture focusing on fruit crop cultivation."
+        },
+        {
+          "front": "What is Olericulture?",
+          "back": "Branch of horticulture focusing on vegetable crop cultivation."
+        },
+        {
+          "front": "What is Floriculture?",
+          "back": "Branch of horticulture focusing on flower and ornamental plant cultivation."
+        },
+        {
+          "front": "What is Landscape Horticulture?",
+          "back": "Design, installation, maintenance of outdoor plant spaces."
+        },
+        {
+          "front": "What is Viticulture?",
+          "back": "Branch of horticulture focusing on grape cultivation."
+        },
+        {
+          "front": "What is Arboriculture?",
+          "back": "Cultivation and management of individual trees and woody plants."
+        },
+        {
+          "front": "Intensive Cultivation",
+          "back": "High care, maximizing yield per small area."
+        },
+        {
+          "front": "High-Value Crops",
+          "back": "Perishable crops commanding higher market prices."
+        }
+      ],
+      "createdAt": "2026-03-10T21:55:40.724Z"
+    },
+    {
       "id": "92e658a6-85e1-45bc-b45f-c6630b8519af",
       "userId": "7a6ab696-20aa-47df-83fd-0f3fcca60555",
       "topicName": "Production and Factors Affecting Production",

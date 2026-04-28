@@ -842,13 +842,13 @@ export default async function Home() {
               <div className="xl:col-span-1">
                 <div className="flex items-center">
                   <img
-                    src="/lerna-mobile-logo.svg"
+                    src="/lerna-logo.png"
                     alt="lerna"
                     className="h-12 w-auto object-contain sm:hidden"
                     loading="lazy"
                   />
                   <img
-                    src="/lerna-web-logo.svg"
+                    src="/lerna-logo.png"
                     alt="lerna"
                     className="hidden h-10 w-auto object-contain sm:block"
                     loading="lazy"

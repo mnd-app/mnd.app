@@ -179,6 +179,24 @@
       "bio": "",
       "createdAt": "2026-03-10T09:08:45.501Z",
       "updatedAt": "2026-03-10T09:08:52.312Z"
+    },
+    {
+      "id": "4fcfa703-2848-441f-9cdd-c16b09f04537",
+      "email": "411chloelear1@gmail.com",
+      "name": "411",
+      "preferredName": "411",
+      "preferredLanguage": "English",
+      "heardFrom": "Other",
+      "learnerType": "Undergraduate Student",
+      "onboardingCompleted": true,
+      "uploadsUsed": 2,
+      "passwordHash": "779af34d592cbedb820c31be1a84dd6ceb3bc8bbd059079a52086ee180d7319c",
+      "passwordSalt": "7a9df56d928bd943cc97166c6a417766",
+      "oauthProviders": {},
+      "verified": false,
+      "bio": "",
+      "createdAt": "2026-03-10T21:54:58.415Z",
+      "updatedAt": "2026-03-10T21:57:32.462Z"
     }
   ]
 }

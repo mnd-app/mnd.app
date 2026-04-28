@@ -9,6 +9,7 @@ type Subject = {
   id: string;
   topicName: string;
   sourceType: "audio" | "youtube" | "paste_notes" | "document";
+  notesText?: string;
   explanation?: string;
   questions?: string[];
   flashcards?: Array<{ front: string; back: string }>;
@@ -25,15 +26,20 @@ type User = {
   preferredName?: string;
 };
 
+type StudySmartQuestion = {
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  rationale: string;
+};
+
 const THEME_STORAGE_KEY = "lerna-theme";
 
 const STUDYROOM_TABS = [
   { id: "study-guide", label: "Study Guide" },
   { id: "studysmart", label: "StudySmart" },
   { id: "flashcards", label: "Flashcards" },
-  { id: "quiz", label: "Quiz" },
   { id: "faststudy", label: "FastStudy" },
-  { id: "deepstudy", label: "DeepStudy" },
 ] as const;
 
 type TabId = (typeof STUDYROOM_TABS)[number]["id"];
@@ -120,6 +126,14 @@ export default function StudyroomTopicPage() {
   const [userName, setUserName] = useState("Student");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [themePreference, setThemePreference] = useState<ThemePreference>("system");
+  const [studySmartQuestions, setStudySmartQuestions] = useState<StudySmartQuestion[]>([]);
+  const [studySmartLoading, setStudySmartLoading] = useState(false);
+  const [studySmartError, setStudySmartError] = useState("");
+  const [studySmartIndex, setStudySmartIndex] = useState(0);
+  const [studySmartSelection, setStudySmartSelection] = useState<number | null>(null);
+  const [studySmartRevealed, setStudySmartRevealed] = useState(false);
+  const [studySmartReported, setStudySmartReported] = useState<Record<number, boolean>>({});
+  const [studySmartCorrect, setStudySmartCorrect] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     let mounted = true;
@@ -153,6 +167,14 @@ export default function StudyroomTopicPage() {
           setCurrentCardIndex(0);
           setShowCardBack(false);
           setCardStatus({});
+          setStudySmartQuestions([]);
+          setStudySmartLoading(false);
+          setStudySmartError("");
+          setStudySmartIndex(0);
+          setStudySmartSelection(null);
+          setStudySmartRevealed(false);
+          setStudySmartReported({});
+          setStudySmartCorrect({});
           setSubject(detailPayload.subject);
           setSubjects(listPayload.subjects ?? []);
         }
@@ -178,7 +200,6 @@ export default function StudyroomTopicPage() {
     setThemePreference("system");
   }, []);
 
-  const questions = useMemo(() => subject?.questions ?? [], [subject?.questions]);
   const flashcards = useMemo(() => subject?.flashcards ?? [], [subject?.flashcards]);
   const explanation = subject?.explanation ?? "";
 
@@ -191,15 +212,6 @@ export default function StudyroomTopicPage() {
       .slice(0, 8);
   }, [explanation]);
 
-  const deepSummary = useMemo(() => {
-    if (!explanation.trim()) return [];
-    return explanation
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line)
-      .slice(0, 30);
-  }, [explanation]);
-
   const currentCard = flashcards[currentCardIndex] ?? null;
   const currentCardKey = currentCard
     ? `${currentCardIndex}:${currentCard.front}:${currentCard.back}`
@@ -209,6 +221,11 @@ export default function StudyroomTopicPage() {
   const redExplicitCount = Object.values(cardStatus).filter((value) => value === "red").length;
   const untouchedCount = Math.max(flashcards.length - Object.keys(cardStatus).length, 0);
   const redCount = redExplicitCount + untouchedCount;
+  const currentStudySmartQuestion = studySmartQuestions[studySmartIndex] ?? null;
+  const studySmartProgress = studySmartQuestions.length
+    ? Math.round((Object.keys(studySmartCorrect).length / studySmartQuestions.length) * 100)
+    : 0;
+  const studySmartLevel = Math.max(1, Math.floor(studySmartProgress / 25) + 1);
 
   function markCurrentCard(status: "red" | "yellow" | "green") {
     if (!currentCardKey) return;
@@ -254,13 +271,98 @@ export default function StudyroomTopicPage() {
     window.location.href = "/auth?mode=login";
   }
 
+  useEffect(() => {
+    if (tab !== "studysmart" || !subject || studySmartQuestions.length > 0 || studySmartLoading) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadStudySmart() {
+      setStudySmartLoading(true);
+      setStudySmartError("");
+
+      try {
+        const response = await fetch("/api/study/studysmart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subjectId }),
+        });
+        const payload = (await response.json()) as {
+          questions?: StudySmartQuestion[];
+          error?: string;
+        };
+
+        if (!response.ok || !payload.questions?.length) {
+          if (!cancelled) {
+            setStudySmartError(payload.error ?? "Unable to generate StudySmart questions.");
+          }
+          return;
+        }
+
+        if (!cancelled) {
+          setStudySmartQuestions(payload.questions);
+        }
+      } catch {
+        if (!cancelled) {
+          setStudySmartError("Unable to generate StudySmart questions.");
+        }
+      } finally {
+        if (!cancelled) {
+          setStudySmartLoading(false);
+        }
+      }
+    }
+
+    void loadStudySmart();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [studySmartLoading, studySmartQuestions.length, subject, subjectId, tab]);
+
+  function onSelectStudySmartAnswer(optionIndex: number) {
+    if (!currentStudySmartQuestion || studySmartRevealed) return;
+
+    setStudySmartSelection(optionIndex);
+  }
+
+  function revealStudySmartAnswer() {
+    if (!currentStudySmartQuestion || studySmartSelection === null || studySmartRevealed) return;
+    setStudySmartRevealed(true);
+    if (studySmartSelection === currentStudySmartQuestion.correctIndex) {
+      setStudySmartCorrect((prev) => ({ ...prev, [studySmartIndex]: true }));
+    }
+  }
+
+  function goNextStudySmartQuestion() {
+    if (!studySmartQuestions.length) return;
+
+    setStudySmartSelection(null);
+    setStudySmartRevealed(false);
+    setStudySmartIndex((prev) => {
+      if (prev >= studySmartQuestions.length - 1) return prev;
+      return prev + 1;
+    });
+  }
+
+  function skipStudySmartQuestion() {
+    if (!studySmartQuestions.length || studySmartIndex >= studySmartQuestions.length - 1) return;
+    setStudySmartSelection(null);
+    setStudySmartRevealed(false);
+    setStudySmartIndex((prev) => Math.min(prev + 1, studySmartQuestions.length - 1));
+  }
+
   function renderTabContent() {
     if (!subject) return null;
 
     if (tab === "study-guide") {
       return (
         <section>
-          <h2 className="text-2xl font-semibold">Study Guide</h2>
+          <h2 className="text-2xl font-semibold">{subject.topicName}</h2>
+          <p className="mt-2 text-sm" style={{ color: "var(--app-muted)" }}>
+            Detailed explanation generated from your uploaded material.
+          </p>
           <div className="mt-3 space-y-2" style={{ color: "var(--app-muted)" }}>
             {(subject.explanation || "No generated study guide yet for this topic.")
               .split("\n")
@@ -273,21 +375,173 @@ export default function StudyroomTopicPage() {
     if (tab === "studysmart") {
       return (
         <section>
-          <h2 className="text-2xl font-semibold">StudySmart</h2>
-          <p className="mt-2 text-sm" style={{ color: "var(--app-muted)" }}>
-            Smart review points from your generated content.
-          </p>
-          {fastSummary.length ? (
-            <ul className="mt-3 list-disc space-y-1 pl-6" style={{ color: "var(--app-muted)" }}>
-              {fastSummary.map((item, index) => (
-                <li key={`smart-${index}`}>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm" style={{ color: "var(--app-muted)" }}>
-              Generate from notes first to unlock StudySmart.
-            </p>
-          )}
+          <div className="rounded-3xl border p-5 md:p-6" style={{ borderColor: "var(--app-border)" }}>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="min-w-[110px] text-sm font-semibold" style={{ color: "var(--app-fg)" }}>
+                Level {studySmartLevel}: {studySmartProgress}%
+              </div>
+              <div
+                className="h-4 flex-1 overflow-hidden rounded-full"
+                style={{ backgroundColor: "color-mix(in srgb, var(--app-border) 70%, transparent)" }}
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${studySmartProgress}%`,
+                    background:
+                      "linear-gradient(90deg, color-mix(in srgb, var(--app-accent) 82%, white 18%), color-mix(in srgb, var(--app-accent-strong) 70%, white 30%))",
+                  }}
+                />
+              </div>
+              <div className="flex items-center gap-2" style={{ color: "var(--app-accent-strong)" }}>
+                <span className="text-2xl leading-none">✦</span>
+                <span className="text-2xl leading-none opacity-55">✦</span>
+                <span className="text-2xl leading-none opacity-35">✦</span>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              {studySmartLoading ? (
+                <p className="text-sm" style={{ color: "var(--app-muted)" }}>
+                  Generating StudySmart questions...
+                </p>
+              ) : studySmartError ? (
+                <p className="text-sm" style={{ color: "var(--app-muted)" }}>
+                  {studySmartError}
+                </p>
+              ) : !currentStudySmartQuestion ? (
+                <p className="text-sm" style={{ color: "var(--app-muted)" }}>
+                  StudySmart questions are not available yet for this topic.
+                </p>
+              ) : (
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--app-muted)" }}>
+                      StudySmart Question {studySmartIndex + 1} of {studySmartQuestions.length}
+                    </p>
+                    <h2 className="mt-2 text-2xl font-semibold">{currentStudySmartQuestion.prompt}</h2>
+                  </div>
+
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {currentStudySmartQuestion.options.map((option, optionIndex) => {
+                      const selected = studySmartSelection === optionIndex;
+                      const isCorrect = optionIndex === currentStudySmartQuestion.correctIndex;
+                      const reveal = studySmartRevealed;
+
+                      let borderColor = "var(--app-border)";
+                      let backgroundColor = "color-mix(in srgb, var(--app-bg) 90%, var(--app-card) 10%)";
+
+                      if (reveal && isCorrect) {
+                        borderColor = "#22c55e";
+                        backgroundColor = "color-mix(in srgb, #22c55e 12%, var(--app-bg) 88%)";
+                      } else if (reveal && selected && !isCorrect) {
+                        borderColor = "#ef4444";
+                        backgroundColor = "color-mix(in srgb, #ef4444 10%, var(--app-bg) 90%)";
+                      }
+
+                      return (
+                        <button
+                          key={`${studySmartIndex}-${optionIndex}`}
+                          type="button"
+                          onClick={() => onSelectStudySmartAnswer(optionIndex)}
+                          disabled={studySmartRevealed}
+                          className="flex items-start gap-4 rounded-2xl border px-4 py-4 text-left transition disabled:cursor-default"
+                          style={{ borderColor, backgroundColor }}
+                        >
+                          <span
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold"
+                            style={{
+                              backgroundColor: "color-mix(in srgb, var(--app-card) 70%, white 30%)",
+                              color: "var(--app-fg)",
+                            }}
+                          >
+                            {optionIndex + 1}
+                          </span>
+                          <span className="text-base font-medium" style={{ color: "var(--app-fg)" }}>
+                            {option}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {studySmartRevealed && studySmartSelection !== null ? (
+                    <div
+                      className="rounded-2xl border p-4"
+                      style={{
+                        borderColor: "var(--app-border)",
+                        backgroundColor: "color-mix(in srgb, var(--app-bg) 90%, var(--app-card) 10%)",
+                      }}
+                    >
+                      <p className="text-sm font-semibold" style={{ color: "var(--app-fg)" }}>
+                        {studySmartSelection === currentStudySmartQuestion.correctIndex
+                          ? "Correct"
+                          : "Not quite"}
+                      </p>
+                      <p className="mt-2 text-sm leading-7" style={{ color: "var(--app-muted)" }}>
+                        {currentStudySmartQuestion.rationale}
+                      </p>
+                      <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em]" style={{ color: "var(--app-muted)" }}>
+                        Correct answer: {currentStudySmartQuestion.options[currentStudySmartQuestion.correctIndex]}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={studySmartRevealed ? goNextStudySmartQuestion : revealStudySmartAnswer}
+                      disabled={studySmartSelection === null}
+                      className="rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+                      style={{
+                        color: "#fff",
+                        background:
+                          "linear-gradient(90deg, color-mix(in srgb, var(--app-accent-strong) 70%, #312e81 30%), color-mix(in srgb, var(--app-accent) 78%, #1d4ed8 22%))",
+                        boxShadow: "0 10px 28px color-mix(in srgb, var(--app-accent) 28%, transparent)",
+                      }}
+                    >
+                      {studySmartRevealed
+                        ? studySmartIndex >= studySmartQuestions.length - 1
+                          ? "Finish"
+                          : "Next question"
+                        : "Show answer"}
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={skipStudySmartQuestion}
+                        disabled={studySmartIndex >= studySmartQuestions.length - 1}
+                        className="rounded-full border px-4 py-2 text-sm font-medium transition hover:opacity-85"
+                        style={{
+                          borderColor: "var(--app-border)",
+                          color: "var(--app-muted)",
+                          backgroundColor: "color-mix(in srgb, var(--app-bg) 90%, var(--app-card) 10%)",
+                        }}
+                      >
+                        Skip
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setStudySmartReported((prev) => ({ ...prev, [studySmartIndex]: true }))
+                        }
+                        className="rounded-full border px-4 py-2 text-sm font-medium transition hover:opacity-85"
+                        style={{
+                          borderColor: "var(--app-border)",
+                          color: studySmartReported[studySmartIndex]
+                            ? "var(--app-accent-strong)"
+                            : "var(--app-muted)",
+                          backgroundColor: "color-mix(in srgb, var(--app-bg) 90%, var(--app-card) 10%)",
+                        }}
+                      >
+                        {studySmartReported[studySmartIndex] ? "Question reported" : "Report question"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </section>
       );
     }
@@ -393,25 +647,6 @@ export default function StudyroomTopicPage() {
       );
     }
 
-    if (tab === "quiz") {
-      return (
-        <section>
-          <h2 className="text-2xl font-semibold">Quiz</h2>
-          {questions.length === 0 ? (
-            <p className="mt-3 text-sm" style={{ color: "var(--app-muted)" }}>
-              No quiz questions yet for this topic.
-            </p>
-          ) : (
-            <ol className="mt-3 list-decimal space-y-2 pl-6" style={{ color: "var(--app-muted)" }}>
-              {questions.map((question, index) => (
-                <li key={`q-${index}`}>{question}</li>
-              ))}
-            </ol>
-          )}
-        </section>
-      );
-    }
-
     if (tab === "faststudy") {
       return (
         <section>
@@ -431,22 +666,7 @@ export default function StudyroomTopicPage() {
       );
     }
 
-    return (
-      <section>
-        <h2 className="text-2xl font-semibold">DeepStudy</h2>
-        {deepSummary.length === 0 ? (
-          <p className="mt-3 text-sm" style={{ color: "var(--app-muted)" }}>
-            Deep study view is not available yet.
-          </p>
-        ) : (
-          <div className="mt-3 space-y-2" style={{ color: "var(--app-muted)" }}>
-            {deepSummary.map((line, index) => (
-              <p key={`deep-${index}`}>{line}</p>
-            ))}
-          </div>
-        )}
-      </section>
-    );
+    return null;
   }
 
   return (
